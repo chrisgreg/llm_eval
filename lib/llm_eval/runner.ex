@@ -15,6 +15,46 @@ defmodule LLMEval.Runner do
         end
       end
 
+    failures = extract_failures(results)
+
+    if failures != [] do
+      message = format_failures(failures)
+      ExUnit.Assertions.flunk(message)
+    end
+
     {:ok, results}
+  end
+
+  defp extract_failures(results) do
+    Enum.filter(results, fn %{assertion_results: results} ->
+      Enum.any?(results, fn result ->
+        case result do
+          {:error, _} -> true
+          _ -> false
+        end
+      end)
+    end)
+  end
+
+  defp format_failures(failures) do
+    Enum.map_join(failures, "\n", fn failure ->
+      errors =
+        failure.assertion_results
+        |> Enum.filter(fn
+          {:error, _} -> true
+          _ -> false
+        end)
+        |> Enum.map(fn {:error, msg} -> "  ● #{msg}" end)
+        |> Enum.join("\n")
+
+      """
+      LLMEval Failures:
+
+      Model: #{failure.model}
+      Response: #{failure.response_text}
+      Failed Assertions:
+      #{errors}
+      """
+    end)
   end
 end

@@ -1,9 +1,10 @@
-defmodule MyTest do
+defmodule LLMEval.DSLTest do
+  use ExUnit.Case
   use LLMEval
 
   llm_eval "simple test" do
     prompt("What is the capital of France?")
-    models(["openai:gpt-5.2"])
+    models(["openai:gpt-4o-mini"])
 
     expect do
       contains("Paris")
@@ -12,10 +13,10 @@ defmodule MyTest do
 
   llm_eval "wrong test" do
     prompt("What is the capital of France?")
-    models(["openai:gpt-5.2"])
+    models(["openai:gpt-4o-mini"])
 
     expect do
-      contains("London")
+      excludes("London")
     end
   end
 end

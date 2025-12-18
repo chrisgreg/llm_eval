@@ -19,6 +19,11 @@ defmodule LLMEval.Helpers do
     update_config(:assertions, checker_fn)
   end
 
+  def excludes(text) do
+    checker_fn = Assertions.excludes(text)
+    update_config(:assertions, checker_fn)
+  end
+
   def matches(pattern) do
     checker_fn = Assertions.matches(pattern)
     update_config(:assertions, checker_fn)

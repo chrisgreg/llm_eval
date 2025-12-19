@@ -3,7 +3,7 @@
   inputs: ["{mix,.formatter}.exs", "{config,lib,test}/**/*.{ex,exs}"],
   locals_without_parens: [
     # LLMEval DSL
-    llm_eval: 2,
+    eval_llm: 2,
     expect: 1,
     prompt: 1,
     models: 1,
@@ -15,7 +15,7 @@
   ],
   export: [
     locals_without_parens: [
-      llm_eval: 2,
+      eval_llm: 2,
       expect: 1,
       prompt: 1,
       models: 1,

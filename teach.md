@@ -4,7 +4,7 @@
 Building a testing library for LLMs with a clean DSL, using ReqLLM under the hood. The goal is to let users write tests like:
 
 ```elixir
-llm_eval "geographical accuracy" do
+eval_llm "geographical accuracy" do
   prompt "what is the capital of France?"
   models ["openai:gpt-5", "openai:gpt-4"]
 
@@ -50,7 +50,7 @@ end
 Macros don't execute code - they **transform** it. They receive AST and return AST.
 
 ```elixir
-defmacro llm_eval(name, do: block) do
+defmacro eval_llm(name, do: block) do
   # This runs at COMPILE TIME
   # name and block are AST
 
@@ -91,10 +91,10 @@ LLMEval.Runner.run(config)
 # Loop over models, make LLM calls, run assertions
 ```
 
-### Separate llm_eval vs llm_compare
+### Separate eval_llm vs llm_compare
 
 Decided to have two macros for clarity:
-- `llm_eval` = Test one model (or multiple independently)
+- `eval_llm` = Test one model (or multiple independently)
 - `llm_compare` = Explicitly compare multiple models
 
 ### Assertion Functions Return Functions (Currying)
@@ -120,13 +120,54 @@ Pattern:
 
 ```
 lib/
-├── llm_eval.ex              # Main module with __using__
-├── dsl.ex                   # llm_eval macro
+├── eval_llm.ex              # Main module with __using__
+├── dsl.ex                   # eval_llm macro
 ├── helpers.ex               # prompt/1, models/1, expect/1
 ├── assertions.ex            # contains/1, matches/1
 ├── eval_config.ex           # Struct to hold test config
 └── runner.ex                # (Next to implement)
 ```
+
+## Recent Updates
+
+### Default Models Feature
+You can now set default models at the module level:
+
+```elixir
+defmodule MyTest do
+  use ExUnit.Case
+  use LLMEval
+
+  default_models ["openai:gpt-4o-mini"]
+
+  eval_llm "test 1" do
+    prompt "What is 2+2?"
+    # Uses default models
+  end
+
+  eval_llm "test 2" do
+    prompt "Capital?"
+    models ["anthropic:claude-3-5-sonnet"]  # Override
+  end
+end
+```
+
+**Implementation:** Uses module attributes (`@default_llm_models`) set at compile time, with fallback logic in the `eval_llm` macro.
+
+### Formatter Configuration
+The `.formatter.exs` is configured to allow cleaner syntax without parentheses:
+
+```elixir
+# Instead of:
+prompt("text")
+contains("value")
+
+# You can write:
+prompt "text"
+contains "value"
+```
+
+This is done via `locals_without_parens` in `.formatter.exs`.
 
 ## What We've Built So Far
 
@@ -178,21 +219,21 @@ defmodule LLMEval.Helpers do
   alias LLMEval.EvalConfig
 
   def prompt(prompt_text) do
-    config = Process.get(:llm_eval_config)
+    config = Process.get(:eval_llm_config)
     updated_config = %EvalConfig{config | prompt: prompt_text}
-    Process.put(:llm_eval_config, updated_config)
+    Process.put(:eval_llm_config, updated_config)
   end
 
   def models(models_list) do
-    config = Process.get(:llm_eval_config)
+    config = Process.get(:eval_llm_config)
     updated_config = %EvalConfig{config | models: models_list}
-    Process.put(:llm_eval_config, updated_config)
+    Process.put(:eval_llm_config, updated_config)
   end
 
   def expect(assertion_block) do
-    config = Process.get(:llm_eval_config)
+    config = Process.get(:eval_llm_config)
     updated_config = %EvalConfig{config | assertions: assertion_block}
-    Process.put(:llm_eval_config, updated_config)
+    Process.put(:eval_llm_config, updated_config)
   end
 end
 ```
@@ -200,21 +241,21 @@ end
 ### 4. LLMEval.DSL (lib/dsl.ex)
 ```elixir
 defmodule LLMEval.DSL do
-  defmacro llm_eval(name, do: block) do
-    eval_name = String.to_atom("llm_eval_#{String.replace(name, " ", "_")}")
+  defmacro eval_llm(name, do: block) do
+    eval_name = String.to_atom("eval_llm_#{String.replace(name, " ", "_")}")
 
     quote do
       import LLMEval.Helpers
 
       def unquote(eval_name)(_context) do
         # Initialize process dictionary with empty config
-        Process.put(:llm_eval_config, LLMEval.EvalConfig.new())
+        Process.put(:eval_llm_config, LLMEval.EvalConfig.new())
 
         # Execute the user's block - this calls prompt(), models(), expect()
         unquote(block)
 
         # Get the built-up config
-        config = Process.get(:llm_eval_config)
+        config = Process.get(:eval_llm_config)
 
         # TODO: Run the test with LLMEval.Runner.run(config)
         IO.inspect(config, label: "Final config")
@@ -224,7 +265,7 @@ defmodule LLMEval.DSL do
 end
 ```
 
-### 5. LLMEval (lib/llm_eval.ex)
+### 5. LLMEval (lib/eval_llm.ex)
 ```elixir
 defmodule LLMEval do
   defmacro __using__(_opts) do
@@ -242,14 +283,14 @@ end
 defmodule MyTest do
   use LLMEval
 
-  llm_eval "simple test" do
+  eval_llm "simple test" do
     prompt("What is the capital of France?")
     models(["openai:gpt-5.2"])
   end
 end
 
 # Running in iex
-iex> MyTest.llm_eval_simple_test("whoa")
+iex> MyTest.eval_llm_simple_test("whoa")
 Running test: simple test
 Final config: %LLMEval.EvalConfig{
   prompt: "What is the capital of France?",

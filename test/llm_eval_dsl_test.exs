@@ -4,7 +4,7 @@ defmodule LLMEval.DSLTest do
 
   default_models ["openai:gpt-4o-mini"]
 
-  llm_eval "simple test" do
+  eval_llm "simple test" do
     prompt "What is the capital of France?"
     models ["openai:gpt-4o"]
 
@@ -13,7 +13,7 @@ defmodule LLMEval.DSLTest do
     end
   end
 
-  llm_eval "wrong test" do
+  eval_llm "wrong test" do
     prompt "What is the capital of France?"
 
     expect do

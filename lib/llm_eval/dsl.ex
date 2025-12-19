@@ -5,14 +5,14 @@ defmodule LLMEval.DSL do
     end
   end
 
-  defmacro llm_eval(name, do: block) do
+  defmacro eval_llm(name, do: block) do
     quote do
       import LLMEval.Helpers
 
       test unquote(name) do
-        Process.put(:llm_eval_config, LLMEval.EvalConfig.new())
+        Process.put(:eval_llm_config, LLMEval.EvalConfig.new())
         unquote(block)
-        config = Process.get(:llm_eval_config)
+        config = Process.get(:eval_llm_config)
 
         config =
           if config.models == [] do

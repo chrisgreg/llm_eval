@@ -20,6 +20,8 @@ erl_crash.dump
 *.ez
 
 # Ignore package tarball (built via "mix hex.build").
-llm_eval-*.tar
+eval_llm-*.tar
 
 .env
+
+.teach.md

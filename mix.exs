@@ -3,7 +3,7 @@ defmodule LlmEval.MixProject do
 
   def project do
     [
-      app: :llm_eval,
+      app: :eval_llm,
       version: "0.0.1",
       elixir: "~> 1.16",
       start_permanent: Mix.env() == :prod,

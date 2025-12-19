@@ -9,6 +9,7 @@ defmodule LLMEval.DSL do
     quote do
       import LLMEval.Helpers
 
+      @tag :llm
       test unquote(name) do
         Process.put(:eval_llm_config, LLMEval.EvalConfig.new())
         unquote(block)

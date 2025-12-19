@@ -51,6 +51,43 @@ OPENAI_API_KEY=sk-your-key
 ANTHROPIC_API_KEY=sk-your-key
 ```
 
+## Controlling Test Execution
+
+**IMPORTANT:** LLM tests can be expensive and slow! By default, all `eval_llm` tests are tagged with `:llm`.
+
+### Exclude LLM Tests by Default (Recommended)
+
+In your `test/test_helper.exs`, add:
+
+```elixir
+ExUnit.start(exclude: [:llm])
+```
+
+Now LLM tests won't run unless explicitly requested:
+
+```bash
+# Skip LLM tests (fast, free)
+mix test
+
+# Run ONLY LLM tests
+mix test --only llm
+
+# Run all tests including LLM tests
+mix test --include llm
+```
+
+### For CI/CD
+
+```bash
+# In CI, run all tests
+mix test --include llm
+
+# Or run LLM tests separately
+mix test --only llm
+```
+
+This gives you control over when to spend money/time on LLM API calls.
+
 ## Quick Start
 
 ```elixir
@@ -305,9 +342,14 @@ When assertions fail, you get clear, actionable error messages:
 # Set up your .env file
 echo "OPENAI_API_KEY=sk-your-key" > .env
 
-# Run tests
+# Run only unit tests (skip expensive LLM calls)
 mix test
+
+# Run LLM tests when needed
+mix test --include llm
 ```
+
+**Note for Contributors:** When developing the library itself, you may want to run LLM tests frequently. For users of the library, they should configure `test/test_helper.exs` with `ExUnit.start(exclude: [:llm])` to avoid unexpected API costs.
 
 ### Project Structure
 

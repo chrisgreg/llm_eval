@@ -10,7 +10,8 @@
     contains: 1,
     excludes: 1,
     does_not_contain: 1,
-    matches: 1
+    matches: 1,
+    default_models: 1
   ],
   export: [
     locals_without_parens: [
@@ -21,7 +22,8 @@
       contains: 1,
       excludes: 1,
       does_not_contain: 1,
-      matches: 1
+      matches: 1,
+      default_models: 1
     ]
   ]
 ]
